@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  {% load static %}
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>NeuraLemon — Iniciar sesión</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'DM Sans',sans-serif;background:#1c3a0a;min-height:100vh;display:flex;align-items:center;justify-content:center;}
+    .login-wrap{width:100%;max-width:420px;padding:24px;}
+    .login-card{background:#fff;border-radius:20px;padding:40px;box-shadow:0 20px 60px rgba(0,0,0,0.3);}
+    .login-logo{display:flex;align-items:center;gap:12px;margin-bottom:32px;justify-content:center;}
+    .logo-icon{width:48px;height:48px;border-radius:12px;background:#d4e84a;display:flex;align-items:center;justify-content:center;font-size:24px;}
+    .logo-text h1{font-size:20px;font-weight:700;color:#1c3a0a;}
+    .logo-text span{font-size:11px;color:#4a8c1c;text-transform:uppercase;letter-spacing:.06em;}
+    .login-title{font-size:16px;font-weight:600;color:#1a2410;margin-bottom:4px;}
+    .login-sub{font-size:13px;color:#8a9e78;margin-bottom:28px;}
+    label{font-size:12px;font-weight:600;color:#4a5e38;display:block;margin-bottom:6px;}
+    input{width:100%;padding:11px 14px;border-radius:8px;border:1px solid #e2ebd4;font-size:13px;font-family:'DM Sans',sans-serif;color:#1a2410;outline:none;transition:border-color .15s;margin-bottom:16px;}
+    input:focus{border-color:#6ab32a;box-shadow:0 0 0 3px rgba(106,179,42,0.1);}
+    input::placeholder{color:#b8c8a8;}
+    .btn-login{width:100%;padding:12px;background:#2d5e12;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;margin-top:8px;transition:background .15s;}
+    .btn-login:hover{background:#1c3a0a;}
+    .error-box{background:#fff0f0;border:1px solid #ffd0d0;color:#e05252;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:16px;}
+    .divider{height:1px;background:#e2ebd4;margin:24px 0;}
+    .footer-text{text-align:center;font-size:11px;color:#b8c8a8;}
+  </style>
+</head>
+<body>
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="logo-icon">🍋</div>
+        <div class="logo-text">
+          <h1>NeuraLemon</h1>
+          <span>Sistema de clasificación</span>
+        </div>
+      </div>
+
+      <h2 class="login-title">Iniciar sesión</h2>
+      <p class="login-sub">Ingresa tus credenciales para continuar</p>
+
+      {% if error %}
+        <div class="error-box">{{ error }}</div>
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+        <label>Usuario</label>
+        <input type="text" name="username" placeholder="Tu usuario" autofocus/>
+        <label>Contraseña</label>
+        <input type="password" name="password" placeholder="Tu contraseña"/>
+        <button type="submit" class="btn-login">Entrar al sistema</button>
+      </form>
+
+      <div class="divider"></div>
+      <p class="footer-text">NeuraLemon © 2025 — Sistema de clasificación de limón persa</p>
+    </div>
+  </div>
+</body>
+</html>

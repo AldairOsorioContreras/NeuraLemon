@@ -1,0 +1,795 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ page_title }} | NeuraLemon{% endblock %}
+
+{% block content %}
+<div style="display:flex;flex-direction:column;min-height:100vh;">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-icon">🍋</div>
+      <div>
+        <div class="brand-name">NeuraLemon</div>
+        <span class="brand-sub">Clasificación de Limón</span>
+      </div>
+    </div>
+
+    <div class="topbar-divider"></div>
+
+    <nav class="topbar-nav">
+      <a class="nav-item {% if active == 'dashboard' %}active{% endif %}" href="{% url 'dashboard:dashboard' %}">
+        <svg viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+        Dashboard
+      </a>
+      <a class="nav-item {% if active == 'monitor' %}active{% endif %}" href="{% url 'dashboard:monitor' %}">
+        <svg viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+        Monitor de Banda
+      </a>
+      <a class="nav-item {% if active == 'lotes' %}active{% endif %}" href="{% url 'dashboard:lotes' %}">
+        <svg viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+        Lotes
+      </a>
+      <a class="nav-item {% if active == 'historial' %}active{% endif %}" href="{% url 'dashboard:historial' %}">
+        <svg viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        Historial
+      </a>
+      <a class="nav-item {% if active == 'enfermedades' %}active{% endif %}" href="{% url 'dashboard:enfermedades' %}">
+        <svg viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        Enfermedades
+      </a>
+      <a class="nav-item {% if active == 'reportes' %}active{% endif %}" href="{% url 'dashboard:reportes' %}">
+        <svg viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        Reportes
+      </a>
+      <a class="nav-item {% if active == 'configuracion' %}active{% endif %}" href="{% url 'dashboard:configuracion' %}">
+        <svg viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        Configuración
+      </a>
+    </nav>
+
+    <div class="topbar-right">
+      <div class="user-chip">
+        <div class="user-chip-avatar">
+          <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg>
+        </div>
+        <div>
+          <div class="user-chip-name">{{ user.get_full_name|default:user.username }}</div>
+          <div class="user-chip-role">{% if user.is_superuser %}Superadmin{% else %}Operador{% endif %}</div>
+        </div>
+      </div>
+      <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn-logout">Salir</button>
+      </form>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <div class="main-content">
+
+    <!-- DASHBOARD -->
+    {% if active == "dashboard" %}
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Resumen del sistema</h1>
+        <p class="page-subtitle">Vista general de la clasificación de limón persa</p>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-icon-wrap">
+          <svg viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">Lotes procesados</div>
+          <div class="kpi-value">{{ total_lotes }}</div>
+          <div class="kpi-desc">Total histórico</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon-wrap">
+          <svg viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 3"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">Limones clasificados</div>
+          <div class="kpi-value">{{ total_limones }}</div>
+          <div class="kpi-desc">Total histórico</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon-wrap">
+          <svg viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <div>
+            <div class="kpi-label">Limones Extra</div>
+            <div class="kpi-value">{{ extra }}</div>
+            <div class="kpi-desc">Calidad premium exportación</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon-wrap">
+          <svg viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">Rechazados</div>
+          <div class="kpi-value">{{ rechazo }}</div>
+          <div class="kpi-desc">No aptos</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Clasificación por categoría</div>
+            <div class="chart-sub">Distribución total histórica</div>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="chartCategorias"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Lotes por mes</div>
+            <div class="chart-sub">Histórico del año actual</div>
+          </div>
+          <span class="chart-badge">2025</span>
+        </div>
+        <div class="chart-wrap"><canvas id="chartLotes"></canvas></div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Limones procesados por mes</div>
+            <div class="chart-sub">Volumen mensual</div>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="chartVolumen"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Enfermedades detectadas</div>
+            <div class="chart-sub">Por tipo de padecimiento</div>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="chartEnfermedades"></canvas></div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- MONITOR DE BANDA -->
+{% if active == "monitor" %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Monitor de Banda</h1>
+    <p class="page-subtitle">Clasificación en tiempo real — Norma NMX-FF-077-1996-SCFI</p>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;">
+    {% if lote_activo %}
+      <span class="badge badge-live">● PROCESANDO {{ lote_activo.codigo }}</span>
+    {% else %}
+      <span class="badge badge-gray" id="badge-estado">Sin lote activo</span>
+    {% endif %}
+  </div>
+</div>
+
+<!-- SELECTOR DE LOTE -->
+<div class="card" style="margin-bottom:20px;" id="panel-seleccion">
+  <div class="card-title">Seleccionar lote a procesar</div>
+  <div class="card-sub">Elige el lote activo antes de iniciar la banda</div>
+  <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-top:12px;">
+    <div style="flex:1;min-width:200px;">
+      <label class="form-label">Lote abierto</label>
+      <select class="form-select" id="select-lote">
+        <option value="">Selecciona un lote...</option>
+        {% for lote in lotes_abiertos %}
+        <option value="{{ lote.id }}">{{ lote.codigo }} — {{ lote.proveedor }} ({{ lote.cantidad_estimada }} limones est.)</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="btn btn-primary" id="btn-iniciar" onclick="iniciarClasificacion()">
+      ▶ Iniciar clasificación
+    </button>
+    <button class="btn btn-danger" id="btn-detener" onclick="detenerClasificacion()" style="display:none;">
+      ⏹ Detener
+    </button>
+  </div>
+</div>
+
+<!-- CÁMARAS -->
+<div class="cam-grid" style="margin-bottom:20px;">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <div>
+        <div class="card-title">Cámara cenital — IA</div>
+        <p style="font-size:12px;color:var(--text-3);">Análisis y clasificación del limón</p>
+      </div>
+      <span class="badge badge-live" id="badge-cam1">● LIVE</span>
+    </div>
+    <div style="border-radius:var(--r-md);overflow:hidden;background:#0a1a0a;position:relative;">
+      <img id="cam-feed"
+           src="{% url 'dashboard:camera_stream' %}"
+           style="width:100%;height:280px;object-fit:cover;display:block;"
+           onerror="this.style.display='none';document.getElementById('cam-offline').style.display='flex'"/>
+      <div id="cam-offline" style="display:none;height:280px;align-items:center;justify-content:center;flex-direction:column;gap:8px;">
+        <svg style="width:40px;height:40px;stroke:rgba(255,255,255,.2);fill:none;" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+        <p style="font-size:12px;color:rgba(255,255,255,.25);">Cámara no disponible</p>
+      </div>
+      <!-- Overlay resultado -->
+      <div id="overlay-resultado" style="display:none;position:absolute;bottom:12px;left:12px;right:12px;">
+        <div style="background:rgba(0,0,0,0.75);border-radius:8px;padding:10px 14px;border:1px solid rgba(255,255,255,0.1);">
+          <div style="font-size:11px;color:rgba(255,255,255,0.6);margin-bottom:2px;">Último resultado</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span id="overlay-cat" style="font-size:16px;font-weight:700;color:#d4e84a;"></span>
+            <span id="overlay-conf" style="font-size:12px;color:rgba(255,255,255,0.7);"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+    <div>
+      <div class="card-title">Cámara lateral</div>
+      <p style="font-size:12px;color:var(--text-3);">Vista general de la banda</p>
+    </div>
+    <span class="badge badge-live" id="badge-cam2">● LIVE</span>
+  </div>
+  <div style="border-radius:var(--r-md);overflow:hidden;background:#0a1a0a;position:relative;">
+    <img id="cam-feed-lateral"
+         src="{% url 'dashboard:camera_stream_lateral' %}"
+         style="width:100%;height:280px;object-fit:cover;display:block;"
+         onerror="this.style.display='none';document.getElementById('cam-lateral-offline').style.display='flex'"/>
+    <div id="cam-lateral-offline" style="display:none;height:280px;align-items:center;justify-content:center;flex-direction:column;gap:8px;">
+      <svg style="width:40px;height:40px;stroke:rgba(255,255,255,.2);fill:none;" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+      <p style="font-size:12px;color:rgba(255,255,255,.25);">Cámara no disponible</p>
+    </div>
+  </div>
+</div>
+
+<!-- CONTADORES Y CONTROL -->
+<div style="display:grid;grid-template-columns:1fr 320px;gap:20px;">
+  <div class="card">
+    <div class="card-title">Conteo en tiempo real</div>
+    <div class="card-sub">Distribución del lote actual</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px;">
+      <div style="background:var(--green-50);border-radius:var(--r-md);padding:16px;text-align:center;border:1px solid var(--green-100);">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--green-700);margin-bottom:8px;">Extra</div>
+        <div style="font-size:32px;font-weight:700;color:var(--green-700);font-family:var(--mono);" id="cnt-extra">0</div>
+      </div>
+      <div style="background:#eff6ff;border-radius:var(--r-md);padding:16px;text-align:center;border:1px solid #bfdbfe;">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#1565c0;margin-bottom:8px;">Primera A</div>
+        <div style="font-size:32px;font-weight:700;color:#1565c0;font-family:var(--mono);" id="cnt-primera_a">0</div>
+      </div>
+      <div style="background:#fff8e1;border-radius:var(--r-md);padding:16px;text-align:center;border:1px solid #ffe082;">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#f57f17;margin-bottom:8px;">Primera B</div>
+        <div style="font-size:32px;font-weight:700;color:#f57f17;font-family:var(--mono);" id="cnt-primera_b">0</div>
+      </div>
+      <div style="background:#ffebee;border-radius:var(--r-md);padding:16px;text-align:center;border:1px solid #ef9a9a;">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#b71c1c;margin-bottom:8px;">Rechazo</div>
+        <div style="font-size:32px;font-weight:700;color:#b71c1c;font-family:var(--mono);" id="cnt-rechazo">0</div>
+      </div>
+    </div>
+    <div style="margin-top:16px;padding:12px 16px;background:var(--surface-2);border-radius:var(--r-md);border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:13px;color:var(--text-2);">Total clasificados</span>
+      <span style="font-size:20px;font-weight:700;color:var(--text-1);font-family:var(--mono);" id="cnt-total">0</span>
+    </div>
+    <div style="margin-top:8px;padding:12px 16px;background:var(--green-50);border-radius:var(--r-md);border:1px solid var(--green-100);display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:13px;color:var(--green-700);">Valor estimado del lote</span>
+      <span style="font-size:18px;font-weight:700;color:var(--green-700);font-family:var(--mono);" id="valor-lote">$0.00</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Último limón clasificado</div>
+    <div class="card-sub">Resultado más reciente de la IA</div>
+    <div id="ultimo-resultado" style="margin-top:12px;min-height:120px;display:flex;align-items:center;justify-content:center;background:var(--surface-2);border-radius:var(--r-md);border:1px dashed var(--border-2);">
+      <p style="font-size:13px;color:var(--text-4);">Esperando primer limón...</p>
+    </div>
+
+    <div style="margin-top:16px;">
+      <div class="card-title" style="margin-bottom:8px;">Log en vivo</div>
+      <div id="log-live" style="height:140px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;">
+        <p style="font-size:11px;color:var(--text-4);">Sin actividad aún.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let loteId = null;
+let pollingInterval = null;
+let logItems = [];
+
+function iniciarClasificacion() {
+  loteId = document.getElementById('select-lote').value;
+  if (!loteId) {
+    alert('Selecciona un lote primero.');
+    return;
+  }
+
+  fetch("{% url 'dashboard:iniciar_clasificacion' %}", {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken')},
+    body: JSON.stringify({lote_id: parseInt(loteId)})
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.ok) {
+      document.getElementById('btn-iniciar').style.display = 'none';
+      document.getElementById('btn-detener').style.display = 'inline-flex';
+      document.getElementById('badge-estado').textContent = '● PROCESANDO ' + data.lote;
+      document.getElementById('badge-estado').className = 'badge badge-live';
+      iniciarPolling();
+    }
+  });
+}
+
+function detenerClasificacion() {
+  fetch("{% url 'dashboard:detener_clasificacion' %}", {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken')},
+    body: JSON.stringify({lote_id: parseInt(loteId)})
+  })
+  .then(r => r.json())
+  .then(data => {
+    document.getElementById('btn-iniciar').style.display = 'inline-flex';
+    document.getElementById('btn-detener').style.display = 'none';
+    document.getElementById('badge-estado').textContent = 'Detenido';
+    document.getElementById('badge-estado').className = 'badge badge-gray';
+    detenerPolling();
+  });
+}
+
+function iniciarPolling() {
+  pollingInterval = setInterval(actualizarStatus, 1000);
+}
+
+function detenerPolling() {
+  if (pollingInterval) clearInterval(pollingInterval);
+}
+
+let ultimoLimonId = null;
+
+function actualizarStatus() {
+  if (!loteId) return;
+  fetch("{% url 'dashboard:monitor_status' %}?lote_id=" + loteId)
+  .then(r => r.json())
+  .then(data => {
+    // Actualizar contadores
+    if (data.stats) {
+      const d = data.stats.distribucion || {};
+      document.getElementById('cnt-extra').textContent     = d.extra || 0;
+      document.getElementById('cnt-primera_a').textContent = d.primera_a || 0;
+      document.getElementById('cnt-primera_b').textContent = d.primera_b || 0;
+      document.getElementById('cnt-rechazo').textContent   = d.rechazo || 0;
+      document.getElementById('cnt-total').textContent     = data.stats.total || 0;
+      document.getElementById('valor-lote').textContent    = '$' + (data.stats.valor_estimado || '0.00');
+    }
+
+    // Mostrar último resultado
+    if (data.ultimo && data.ultimo.id !== ultimoLimonId) {
+      ultimoLimonId = data.ultimo.id;
+      const u = data.ultimo;
+      const colores = {
+        'extra': '#1b5e20', 'primera_a': '#1565c0',
+        'primera_b': '#f57f17', 'rechazo': '#b71c1c'
+      };
+      const color = colores[u.categoria] || '#333';
+
+      document.getElementById('ultimo-resultado').innerHTML = `
+        <div style="text-align:center;padding:16px;">
+          <div style="font-size:28px;font-weight:700;color:${color};">${u.etiqueta}</div>
+          <div style="font-size:13px;color:var(--text-3);margin-top:4px;">Confianza: ${u.confianza}%</div>
+          <div style="font-size:11px;color:var(--text-4);margin-top:2px;">Limón #${u.id}</div>
+        </div>
+      `;
+
+      // Overlay en cámara
+      document.getElementById('overlay-resultado').style.display = 'block';
+      document.getElementById('overlay-cat').textContent = u.etiqueta;
+      document.getElementById('overlay-conf').textContent = u.confianza + '%';
+
+      // Log en vivo
+      const now = new Date().toLocaleTimeString();
+      logItems.unshift(`<div style="font-size:11px;padding:4px 8px;background:var(--surface);border-radius:4px;border-left:3px solid ${color};">
+        <span style="color:var(--text-4);">${now}</span>
+        <span style="font-weight:600;color:${color};margin-left:6px;">${u.etiqueta}</span>
+        <span style="color:var(--text-3);margin-left:4px;">${u.confianza}%</span>
+      </div>`);
+      if (logItems.length > 20) logItems.pop();
+      document.getElementById('log-live').innerHTML = logItems.join('');
+    }
+  });
+}
+
+function getCookie(name) {
+  let v = document.cookie.match('(^|;) ?' + name + '=([^;]*)(;|$)');
+  return v ? v[2] : null;
+}
+</script>
+{% endif %}
+
+    <!-- LOTES -->
+    {% if active == "lotes" %}
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Lotes</h1>
+        <p class="page-subtitle">Gestiona los lotes de limón por proveedor</p>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px;">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px;display:flex;align-items:center;gap:14px;">
+        <div class="kpi-icon-wrap"><svg viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg></div>
+        <div>
+          <div class="kpi-label">Total lotes</div>
+          <div class="kpi-value">{{ total }}</div>
+        </div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px;display:flex;align-items:center;gap:14px;">
+        <div class="kpi-icon-wrap"><svg viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+        <div>
+          <div class="kpi-label">Abiertos</div>
+          <div class="kpi-value" style="color:var(--amber);">{{ abiertos }}</div>
+        </div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px;display:flex;align-items:center;gap:14px;">
+        <div class="kpi-icon-wrap"><svg viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+        <div>
+          <div class="kpi-label">Cerrados</div>
+          <div class="kpi-value" style="color:var(--green-500);">{{ cerrados }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 340px;gap:20px;">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Proveedor</th>
+              <th>Limones</th>
+              <th>Estado</th>
+              <th>Fecha</th>
+              <th>Valor est.</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for lote in lotes %}
+            <tr>
+              <td class="td-main">{{ lote.codigo }}</td>
+              <td>{{ lote.proveedor }}</td>
+              <td>{{ lote.total_limones }}</td>
+              <td>
+                {% if lote.status == 'abierto' %}
+                  <span class="badge badge-amber">Abierto</span>
+                {% elif lote.status == 'procesando' %}
+                  <span class="badge badge-live">Procesando</span>
+                {% else %}
+                  <span class="badge badge-green">Cerrado</span>
+                {% endif %}
+              </td>
+              <td>{{ lote.created_at|date:"d/m/y" }}</td>
+              <td style="font-family:var(--mono);font-size:12px;">${{ lote.valor_estimado }}</td>
+              <td><a href="#" style="font-size:12px;font-weight:600;color:var(--green-500);">Ver</a></td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="7" style="text-align:center;padding:40px;color:var(--text-4);">Aún no hay lotes creados.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Nuevo lote</div>
+        <div class="card-sub">Registra un nuevo lote de limones</div>
+        <form method="post">
+          {% csrf_token %}
+          <div class="form-group">
+            <label class="form-label">Proveedor</label>
+            {{ form.proveedor }}
+            {% if form.proveedor.errors %}<p style="font-size:11px;color:var(--red);margin-top:4px;">{{ form.proveedor.errors|striptags }}</p>{% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Cantidad estimada</label>
+            {{ form.cantidad_estimada }}
+            {% if form.cantidad_estimada.errors %}<p style="font-size:11px;color:var(--red);margin-top:4px;">{{ form.cantidad_estimada.errors|striptags }}</p>{% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Notas</label>
+            {{ form.notas }}
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Crear lote</button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- HISTORIAL -->
+    {% if active == "historial" %}
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Historial</h1>
+        <p class="page-subtitle">Registro de limones clasificados y acciones del sistema</p>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+      <div>
+        <h3 style="font-size:14px;font-weight:700;color:var(--text-1);margin-bottom:14px;">Últimos limones clasificados</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Lote</th><th>Categoría</th><th>Confianza IA</th><th>Fecha</th></tr></thead>
+            <tbody>
+              {% for limon in limones %}
+              <tr>
+                <td class="td-main">#{{ limon.id }}</td>
+                <td>{{ limon.lote.codigo }}</td>
+                <td><span class="badge cat-{{ limon.categoria }}">{{ limon.get_categoria_display }}</span></td>
+                <td>{% if limon.confianza_ia %}{{ limon.confianza_ia }}%{% else %}—{% endif %}</td>
+                <td>{{ limon.created_at|date:"d/m/y H:i" }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="5" style="text-align:center;padding:32px;color:var(--text-4);">Sin registros aún.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="font-size:14px;font-weight:700;color:var(--text-1);margin-bottom:14px;">Logs de actividad</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Módulo</th><th>Descripción</th><th>Fecha</th></tr></thead>
+            <tbody>
+              {% for log in logs %}
+              <tr>
+                <td><span class="badge badge-gray">{{ log.module }}</span></td>
+                <td>{{ log.description }}</td>
+                <td>{{ log.created_at|date:"d/m/y H:i" }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="3" style="text-align:center;padding:32px;color:var(--text-4);">Sin logs aún.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- ENFERMEDADES -->
+    {% if active == "enfermedades" %}
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Enfermedades</h1>
+        <p class="page-subtitle">Padecimientos detectados en los limones clasificados</p>
+      </div>
+      <div style="background:#fff0f0;border:1px solid #ffd0d0;border-radius:var(--r-md);padding:8px 16px;">
+        <span style="font-size:13px;font-weight:600;color:var(--red);">{{ total_enfermos }} limón(es) con enfermedad</span>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:280px 1fr;gap:20px;">
+      <div class="card">
+        <div class="card-title">Catálogo de padecimientos</div>
+        <div class="card-sub">Enfermedades registradas en el sistema</div>
+        {% for p in padecimientos %}
+        <div style="padding:12px;background:var(--surface-2);border-radius:var(--r-md);margin-bottom:8px;border:1px solid var(--border);">
+          <p style="font-size:13px;font-weight:600;color:var(--text-1);">{{ p.nombre }}</p>
+          <p style="font-size:11px;color:var(--text-3);margin-top:2px;">{{ p.tipo }}</p>
+        </div>
+        {% empty %}
+        <p style="font-size:13px;color:var(--text-4);text-align:center;padding:24px 0;">Sin padecimientos registrados.</p>
+        {% endfor %}
+      </div>
+
+      <div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Limón</th><th>Lote</th><th>Proveedor</th><th>Padecimiento</th><th>Categoría</th><th>Fecha</th></tr></thead>
+            <tbody>
+              {% for limon in limones_enfermos %}
+              <tr>
+                <td class="td-main">#{{ limon.id }}</td>
+                <td>{{ limon.lote.codigo }}</td>
+                <td>{{ limon.lote.proveedor }}</td>
+                <td><span class="badge badge-red">{{ limon.padecimiento.nombre }}</span></td>
+                <td><span class="badge cat-{{ limon.categoria }}">{{ limon.get_categoria_display }}</span></td>
+                <td>{{ limon.created_at|date:"d/m/y" }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text-4);">No se han detectado enfermedades.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- REPORTES -->
+    {% if active == "reportes" %}
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Reportes</h1>
+        <p class="page-subtitle">Genera reportes por lote o proveedor</p>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:260px 1fr;gap:20px;">
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <p style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">Tipo de reporte</p>
+        <div style="padding:14px 16px;border-radius:var(--r-md);border:1px solid var(--green-400);background:var(--green-50);cursor:pointer;">
+          <p style="font-size:13px;font-weight:700;color:var(--green-700);">Por lote</p>
+          <span style="font-size:11px;color:var(--text-3);">Detalle completo de clasificación</span>
+        </div>
+        <div style="padding:14px 16px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--surface);cursor:pointer;">
+          <p style="font-size:13px;font-weight:600;color:var(--text-1);">Por proveedor</p>
+          <span style="font-size:11px;color:var(--text-3);">Historial por productor</span>
+        </div>
+        <div style="padding:14px 16px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--surface);cursor:pointer;">
+          <p style="font-size:13px;font-weight:600;color:var(--text-1);">Global</p>
+          <span style="font-size:11px;color:var(--text-3);">Resumen completo del sistema</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Configurar reporte</div>
+        <div class="card-sub">Selecciona el lote y genera el reporte</div>
+        <div class="form-group">
+          <label class="form-label">Lote cerrado</label>
+          <select class="form-select">
+            <option>Selecciona un lote...</option>
+            {% for lote in lotes %}
+            <option value="{{ lote.id }}">{{ lote.codigo }} — {{ lote.proveedor }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-primary">Previsualizar</button>
+          <button class="btn btn-outline">Descargar PDF</button>
+          <button class="btn btn-outline">Exportar CSV</button>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- CONFIGURACIÓN -->
+    {% if active == "configuracion" %}
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Configuración</h1>
+        <p class="page-subtitle">Administra el sistema NeuraLemon</p>
+      </div>
+    </div>
+    <div class="settings-grid">
+      <a href="{% url 'dashboard:proveedores' %}" style="text-decoration:none;" class="settings-card">
+        <div class="settings-card-icon">🏭</div>
+        <div>
+          <div class="settings-card-title">Proveedores</div>
+          <div class="settings-card-desc">Alta y listado de proveedores de limón persa.</div>
+        </div>
+      </a>
+      <div class="settings-card">
+        <div class="settings-card-icon">💰</div>
+        <div>
+          <div class="settings-card-title">Precios por categoría</div>
+          <div class="settings-card-desc">Configura el precio por kg de cada categoría para el cálculo económico.</div>
+        </div>
+      </div>
+      <div class="settings-card">
+        <div class="settings-card-icon">📷</div>
+        <div>
+          <div class="settings-card-title">Cámaras</div>
+          <div class="settings-card-desc">Configura las cámaras cenital y lateral del sistema.</div>
+        </div>
+      </div>
+      <div class="settings-card">
+        <div class="settings-card-icon">🧠</div>
+        <div>
+          <div class="settings-card-title">Modelo de IA</div>
+          <div class="settings-card-desc">Versión activa del modelo de clasificación y detección de enfermedades.</div>
+        </div>
+      </div>
+      <div class="settings-card">
+        <div class="settings-card-icon">🦠</div>
+        <div>
+          <div class="settings-card-title">Catálogo de enfermedades</div>
+          <div class="settings-card-desc">Administra los padecimientos que detecta el sistema.</div>
+        </div>
+      </div>
+      <div class="settings-card">
+        <div class="settings-card-icon">👥</div>
+        <div>
+          <div class="settings-card-title">Usuarios</div>
+          <div class="settings-card-desc">Gestión de accesos y permisos del sistema.</div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+{% if active == "dashboard" %}
+<script>
+const g = '#4a8c1c';
+const months = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const opts = {
+  responsive:true, maintainAspectRatio:false,
+  plugins:{legend:{display:false}},
+  scales:{
+    x:{grid:{display:false},ticks:{color:'#8a9e78',font:{size:11}}},
+    y:{grid:{color:'#e2ebd4'},ticks:{color:'#8a9e78',font:{size:11}}}
+  }
+};
+
+new Chart(document.getElementById('chartCategorias'),{
+  type:'doughnut',
+  data:{
+    labels:['Extra','Primera A','Primera B','Rechazo'],
+    datasets:[{
+      data:{{ distribucion|safe }},
+      backgroundColor:['#1b5e20','#388e3c','#81c784','#e05252'],
+      borderWidth:0
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'bottom',labels:{color:'#4a5e38',font:{size:11},padding:12}}}
+  }
+});
+
+new Chart(document.getElementById('chartLotes'),{
+  type:'bar',
+  data:{
+    labels:months,
+    datasets:[{data:{{ lotes_por_mes|safe }},backgroundColor:g,borderRadius:6}]
+  },
+  options:opts
+});
+
+new Chart(document.getElementById('chartVolumen'),{
+  type:'line',
+  data:{
+    labels:months,
+    datasets:[{
+      data:{{ limones_por_mes|safe }},
+      borderColor:g,
+      backgroundColor:'rgba(74,140,28,0.1)',
+      fill:true,tension:0.4,
+      pointBackgroundColor:g,pointRadius:4
+    }]
+  },
+  options:opts
+});
+
+new Chart(document.getElementById('chartEnfermedades'),{
+  type:'bar',
+  data:{
+    labels:{{ enfermedades_labels|safe }},
+    datasets:[{
+      data:{{ enfermedades_data|safe }},
+      backgroundColor:'#e05252',borderRadius:6
+    }]
+  },
+  options:opts
+});
+</script>
+{% endif %}
+{% endblock %}
