@@ -103,9 +103,9 @@
           <svg viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         </div>
         <div>
-            <div class="kpi-label">Limones Extra</div>
-            <div class="kpi-value">{{ extra }}</div>
-            <div class="kpi-desc">Calidad premium exportación</div>
+          <div class="kpi-label">Limones Extra</div>
+          <div class="kpi-value">{{ extra }}</div>
+          <div class="kpi-desc">Calidad premium exportación</div>
         </div>
       </div>
       <div class="kpi-card">
@@ -136,7 +136,7 @@
             <div class="chart-title">Lotes por mes</div>
             <div class="chart-sub">Histórico del año actual</div>
           </div>
-          <span class="chart-badge">2025</span>
+          <span class="chart-badge">2026</span>
         </div>
         <div class="chart-wrap"><canvas id="chartLotes"></canvas></div>
       </div>
@@ -165,258 +165,277 @@
     {% endif %}
 
     <!-- MONITOR DE BANDA -->
-{% if active == "monitor" %}
-<div class="page-header">
-  <div>
-    <h1 class="page-title">Monitor de Banda</h1>
-    <p class="page-subtitle">Clasificación en tiempo real — Norma NMX-FF-077-1996-SCFI</p>
-  </div>
-  <div style="display:flex;align-items:center;gap:10px;">
-    {% if lote_activo %}
-      <span class="badge badge-live">● PROCESANDO {{ lote_activo.codigo }}</span>
-    {% else %}
-      <span class="badge badge-gray" id="badge-estado">Sin lote activo</span>
-    {% endif %}
-  </div>
-</div>
-
-<!-- SELECTOR DE LOTE -->
-<div class="card" style="margin-bottom:20px;" id="panel-seleccion">
-  <div class="card-title">Seleccionar lote a procesar</div>
-  <div class="card-sub">Elige el lote activo antes de iniciar la banda</div>
-  <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-top:12px;">
-    <div style="flex:1;min-width:200px;">
-      <label class="form-label">Lote abierto</label>
-      <select class="form-select" id="select-lote">
-        <option value="">Selecciona un lote...</option>
-        {% for lote in lotes_abiertos %}
-        <option value="{{ lote.id }}">{{ lote.codigo }} — {{ lote.proveedor }} ({{ lote.cantidad_estimada }} limones est.)</option>
-        {% endfor %}
-      </select>
-    </div>
-    <button class="btn btn-primary" id="btn-iniciar" onclick="iniciarClasificacion()">
-      ▶ Iniciar clasificación
-    </button>
-    <button class="btn btn-danger" id="btn-detener" onclick="detenerClasificacion()" style="display:none;">
-      ⏹ Detener
-    </button>
-  </div>
-</div>
-
-<!-- CÁMARAS -->
-<div class="cam-grid" style="margin-bottom:20px;">
-  <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+    {% if active == "monitor" %}
+    <div class="page-header">
       <div>
-        <div class="card-title">Cámara cenital — IA</div>
-        <p style="font-size:12px;color:var(--text-3);">Análisis y clasificación del limón</p>
+        <h1 class="page-title">Monitor de Banda</h1>
+        <p class="page-subtitle">Clasificación en tiempo real — Norma NMX-FF-077-1996-SCFI</p>
       </div>
-      <span class="badge badge-live" id="badge-cam1">● LIVE</span>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="badge badge-gray" id="badge-estado">
+          {% if lote_activo %}● PROCESANDO {{ lote_activo.codigo }}{% else %}Sin lote activo{% endif %}
+        </span>
+      </div>
     </div>
-    <div style="border-radius:var(--r-md);overflow:hidden;background:#0a1a0a;position:relative;">
-      <img id="cam-feed"
-           src="{% url 'dashboard:camera_stream' %}"
-           style="width:100%;height:280px;object-fit:cover;display:block;"
-           onerror="this.style.display='none';document.getElementById('cam-offline').style.display='flex'"/>
-      <div id="cam-offline" style="display:none;height:280px;align-items:center;justify-content:center;flex-direction:column;gap:8px;">
-        <svg style="width:40px;height:40px;stroke:rgba(255,255,255,.2);fill:none;" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-        <p style="font-size:12px;color:rgba(255,255,255,.25);">Cámara no disponible</p>
+
+    <!-- SELECTOR DE LOTE -->
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-title">Seleccionar lote a procesar</div>
+      <div class="card-sub">Elige el lote activo antes de iniciar la banda</div>
+      <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-top:12px;">
+        <div style="flex:1;min-width:200px;">
+          <label class="form-label">Lote abierto</label>
+          <select class="form-select" id="select-lote">
+            <option value="">Selecciona un lote...</option>
+            {% for lote in lotes_abiertos %}
+            <option value="{{ lote.id }}">{{ lote.codigo }} — {{ lote.proveedor }} ({{ lote.cantidad_estimada }} limones est.)</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button class="btn btn-primary" id="btn-iniciar" onclick="iniciarClasificacion()">
+          ▶ Iniciar clasificación
+        </button>
+        <button class="btn btn-danger" id="btn-detener" onclick="detenerClasificacion()" style="display:none;">
+          ⏹ Detener
+        </button>
       </div>
-      <!-- Overlay resultado -->
-      <div id="overlay-resultado" style="display:none;position:absolute;bottom:12px;left:12px;right:12px;">
-        <div style="background:rgba(0,0,0,0.75);border-radius:8px;padding:10px 14px;border:1px solid rgba(255,255,255,0.1);">
-          <div style="font-size:11px;color:rgba(255,255,255,0.6);margin-bottom:2px;">Último resultado</div>
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span id="overlay-cat" style="font-size:16px;font-weight:700;color:#d4e84a;"></span>
-            <span id="overlay-conf" style="font-size:12px;color:rgba(255,255,255,0.7);"></span>
+    </div>
+
+    <!-- CÁMARAS -->
+    <div class="cam-grid" style="margin-bottom:20px;">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div>
+            <div class="card-title">Cámara cenital — IA</div>
+            <p style="font-size:12px;color:var(--text-3);">Análisis y clasificación del limón</p>
+          </div>
+          <span class="badge badge-live">● LIVE</span>
+        </div>
+        <div style="border-radius:var(--r-md);overflow:hidden;background:#000;position:relative;">
+          <img id="cam-feed"
+               src="{% url 'dashboard:camera_stream' %}"
+               style="width:100%;height:280px;object-fit:cover;background:#000;display:block;"
+               onerror="this.style.display='none';document.getElementById('cam-offline').style.display='flex'"/>
+          <div id="cam-offline" style="display:none;height:280px;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:#0a1a0a;">
+            <svg style="width:40px;height:40px;stroke:rgba(255,255,255,.2);fill:none;" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            <p style="font-size:12px;color:rgba(255,255,255,.25);">Cámara no disponible</p>
+          </div>
+          <div id="overlay-resultado" style="display:none;position:absolute;bottom:12px;left:12px;right:12px;">
+            <div style="background:rgba(0,0,0,0.75);border-radius:8px;padding:10px 14px;border:1px solid rgba(255,255,255,0.1);">
+              <div style="font-size:11px;color:rgba(255,255,255,0.6);margin-bottom:2px;">Último resultado</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span id="overlay-cat" style="font-size:16px;font-weight:700;color:#d4e84a;"></span>
+                <span id="overlay-conf" style="font-size:12px;color:rgba(255,255,255,0.7);"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div>
+            <div class="card-title">Cámara lateral</div>
+            <p style="font-size:12px;color:var(--text-3);">Vista general de la banda</p>
+          </div>
+          <span class="badge badge-live">● LIVE</span>
+        </div>
+        <div style="border-radius:var(--r-md);overflow:hidden;background:#000;position:relative;">
+          <img id="cam-feed-lateral"
+               src="{% url 'dashboard:camera_stream_lateral' %}"
+               style="width:100%;height:280px;object-fit:contain;background:#000;display:block;"
+               onerror="this.style.display='none';document.getElementById('cam-lateral-offline').style.display='flex'"/>
+          <div id="cam-lateral-offline" style="display:none;height:280px;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:#0a1a0a;">
+            <svg style="width:40px;height:40px;stroke:rgba(255,255,255,.2);fill:none;" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            <p style="font-size:12px;color:rgba(255,255,255,.25);">Cámara no disponible</p>
           </div>
         </div>
       </div>
     </div>
-  </div>
 
-<div class="card">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-    <div>
-      <div class="card-title">Cámara lateral</div>
-      <p style="font-size:12px;color:var(--text-3);">Vista general de la banda</p>
-    </div>
-    <span class="badge badge-live" id="badge-cam2">● LIVE</span>
-  </div>
-  <div style="border-radius:var(--r-md);overflow:hidden;background:#0a1a0a;position:relative;">
-    <img id="cam-feed-lateral"
-         src="{% url 'dashboard:camera_stream_lateral' %}"
-         style="width:100%;height:280px;object-fit:cover;display:block;"
-         onerror="this.style.display='none';document.getElementById('cam-lateral-offline').style.display='flex'"/>
-    <div id="cam-lateral-offline" style="display:none;height:280px;align-items:center;justify-content:center;flex-direction:column;gap:8px;">
-      <svg style="width:40px;height:40px;stroke:rgba(255,255,255,.2);fill:none;" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-      <p style="font-size:12px;color:rgba(255,255,255,.25);">Cámara no disponible</p>
-    </div>
-  </div>
-</div>
-
-<!-- CONTADORES Y CONTROL -->
-<div style="display:grid;grid-template-columns:1fr 320px;gap:20px;">
-  <div class="card">
-    <div class="card-title">Conteo en tiempo real</div>
-    <div class="card-sub">Distribución del lote actual</div>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px;">
-      <div style="background:var(--green-50);border-radius:var(--r-md);padding:16px;text-align:center;border:1px solid var(--green-100);">
-        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--green-700);margin-bottom:8px;">Extra</div>
-        <div style="font-size:32px;font-weight:700;color:var(--green-700);font-family:var(--mono);" id="cnt-extra">0</div>
-      </div>
-      <div style="background:#eff6ff;border-radius:var(--r-md);padding:16px;text-align:center;border:1px solid #bfdbfe;">
-        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#1565c0;margin-bottom:8px;">Primera A</div>
-        <div style="font-size:32px;font-weight:700;color:#1565c0;font-family:var(--mono);" id="cnt-primera_a">0</div>
-      </div>
-      <div style="background:#fff8e1;border-radius:var(--r-md);padding:16px;text-align:center;border:1px solid #ffe082;">
-        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#f57f17;margin-bottom:8px;">Primera B</div>
-        <div style="font-size:32px;font-weight:700;color:#f57f17;font-family:var(--mono);" id="cnt-primera_b">0</div>
-      </div>
-      <div style="background:#ffebee;border-radius:var(--r-md);padding:16px;text-align:center;border:1px solid #ef9a9a;">
-        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#b71c1c;margin-bottom:8px;">Rechazo</div>
-        <div style="font-size:32px;font-weight:700;color:#b71c1c;font-family:var(--mono);" id="cnt-rechazo">0</div>
-      </div>
-    </div>
-    <div style="margin-top:16px;padding:12px 16px;background:var(--surface-2);border-radius:var(--r-md);border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
-      <span style="font-size:13px;color:var(--text-2);">Total clasificados</span>
-      <span style="font-size:20px;font-weight:700;color:var(--text-1);font-family:var(--mono);" id="cnt-total">0</span>
-    </div>
-    <div style="margin-top:8px;padding:12px 16px;background:var(--green-50);border-radius:var(--r-md);border:1px solid var(--green-100);display:flex;justify-content:space-between;align-items:center;">
-      <span style="font-size:13px;color:var(--green-700);">Valor estimado del lote</span>
-      <span style="font-size:18px;font-weight:700;color:var(--green-700);font-family:var(--mono);" id="valor-lote">$0.00</span>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-title">Último limón clasificado</div>
-    <div class="card-sub">Resultado más reciente de la IA</div>
-    <div id="ultimo-resultado" style="margin-top:12px;min-height:120px;display:flex;align-items:center;justify-content:center;background:var(--surface-2);border-radius:var(--r-md);border:1px dashed var(--border-2);">
-      <p style="font-size:13px;color:var(--text-4);">Esperando primer limón...</p>
-    </div>
-
-    <div style="margin-top:16px;">
-      <div class="card-title" style="margin-bottom:8px;">Log en vivo</div>
-      <div id="log-live" style="height:140px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;">
-        <p style="font-size:11px;color:var(--text-4);">Sin actividad aún.</p>
-      </div>
-    </div>
-  </div>
-</div>
-
-<script>
-let loteId = null;
-let pollingInterval = null;
-let logItems = [];
-
-function iniciarClasificacion() {
-  loteId = document.getElementById('select-lote').value;
-  if (!loteId) {
-    alert('Selecciona un lote primero.');
-    return;
-  }
-
-  fetch("{% url 'dashboard:iniciar_clasificacion' %}", {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken')},
-    body: JSON.stringify({lote_id: parseInt(loteId)})
-  })
-  .then(r => r.json())
-  .then(data => {
-    if (data.ok) {
-      document.getElementById('btn-iniciar').style.display = 'none';
-      document.getElementById('btn-detener').style.display = 'inline-flex';
-      document.getElementById('badge-estado').textContent = '● PROCESANDO ' + data.lote;
-      document.getElementById('badge-estado').className = 'badge badge-live';
-      iniciarPolling();
-    }
-  });
-}
-
-function detenerClasificacion() {
-  fetch("{% url 'dashboard:detener_clasificacion' %}", {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken')},
-    body: JSON.stringify({lote_id: parseInt(loteId)})
-  })
-  .then(r => r.json())
-  .then(data => {
-    document.getElementById('btn-iniciar').style.display = 'inline-flex';
-    document.getElementById('btn-detener').style.display = 'none';
-    document.getElementById('badge-estado').textContent = 'Detenido';
-    document.getElementById('badge-estado').className = 'badge badge-gray';
-    detenerPolling();
-  });
-}
-
-function iniciarPolling() {
-  pollingInterval = setInterval(actualizarStatus, 1000);
-}
-
-function detenerPolling() {
-  if (pollingInterval) clearInterval(pollingInterval);
-}
-
-let ultimoLimonId = null;
-
-function actualizarStatus() {
-  if (!loteId) return;
-  fetch("{% url 'dashboard:monitor_status' %}?lote_id=" + loteId)
-  .then(r => r.json())
-  .then(data => {
-    // Actualizar contadores
-    if (data.stats) {
-      const d = data.stats.distribucion || {};
-      document.getElementById('cnt-extra').textContent     = d.extra || 0;
-      document.getElementById('cnt-primera_a').textContent = d.primera_a || 0;
-      document.getElementById('cnt-primera_b').textContent = d.primera_b || 0;
-      document.getElementById('cnt-rechazo').textContent   = d.rechazo || 0;
-      document.getElementById('cnt-total').textContent     = data.stats.total || 0;
-      document.getElementById('valor-lote').textContent    = '$' + (data.stats.valor_estimado || '0.00');
-    }
-
-    // Mostrar último resultado
-    if (data.ultimo && data.ultimo.id !== ultimoLimonId) {
-      ultimoLimonId = data.ultimo.id;
-      const u = data.ultimo;
-      const colores = {
-        'extra': '#1b5e20', 'primera_a': '#1565c0',
-        'primera_b': '#f57f17', 'rechazo': '#b71c1c'
-      };
-      const color = colores[u.categoria] || '#333';
-
-      document.getElementById('ultimo-resultado').innerHTML = `
-        <div style="text-align:center;padding:16px;">
-          <div style="font-size:28px;font-weight:700;color:${color};">${u.etiqueta}</div>
-          <div style="font-size:13px;color:var(--text-3);margin-top:4px;">Confianza: ${u.confianza}%</div>
-          <div style="font-size:11px;color:var(--text-4);margin-top:2px;">Limón #${u.id}</div>
+    <!-- CONTADORES Y CONTROL -->
+    <div style="display:grid;grid-template-columns:1fr 320px;gap:20px;">
+      <div class="card">
+        <div class="card-title">Conteo en tiempo real</div>
+        <div class="card-sub">Distribución del lote actual</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px;">
+          <div style="background:var(--green-50);border-radius:var(--r-md);padding:16px;text-align:center;border:1px solid var(--green-100);">
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--green-700);margin-bottom:8px;">Extra</div>
+            <div style="font-size:32px;font-weight:700;color:var(--green-700);font-family:var(--mono);" id="cnt-extra">0</div>
+          </div>
+          <div style="background:#eff6ff;border-radius:var(--r-md);padding:16px;text-align:center;border:1px solid #bfdbfe;">
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#1565c0;margin-bottom:8px;">Primera A</div>
+            <div style="font-size:32px;font-weight:700;color:#1565c0;font-family:var(--mono);" id="cnt-primera_a">0</div>
+          </div>
+          <div style="background:#fff8e1;border-radius:var(--r-md);padding:16px;text-align:center;border:1px solid #ffe082;">
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#f57f17;margin-bottom:8px;">Primera B</div>
+            <div style="font-size:32px;font-weight:700;color:#f57f17;font-family:var(--mono);" id="cnt-primera_b">0</div>
+          </div>
+          <div style="background:#ffebee;border-radius:var(--r-md);padding:16px;text-align:center;border:1px solid #ef9a9a;">
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#b71c1c;margin-bottom:8px;">Rechazo</div>
+            <div style="font-size:32px;font-weight:700;color:#b71c1c;font-family:var(--mono);" id="cnt-rechazo">0</div>
+          </div>
         </div>
-      `;
+        <div style="margin-top:16px;padding:12px 16px;background:var(--surface-2);border-radius:var(--r-md);border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:13px;color:var(--text-2);">Total clasificados</span>
+          <span style="font-size:20px;font-weight:700;color:var(--text-1);font-family:var(--mono);" id="cnt-total">0</span>
+        </div>
+        <div style="margin-top:8px;padding:12px 16px;background:var(--green-50);border-radius:var(--r-md);border:1px solid var(--green-100);display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:13px;color:var(--green-700);">Valor estimado del lote</span>
+          <span style="font-size:18px;font-weight:700;color:var(--green-700);font-family:var(--mono);" id="valor-lote">$0.00</span>
+        </div>
+      </div>
 
-      // Overlay en cámara
-      document.getElementById('overlay-resultado').style.display = 'block';
-      document.getElementById('overlay-cat').textContent = u.etiqueta;
-      document.getElementById('overlay-conf').textContent = u.confianza + '%';
+      <div class="card">
+        <div class="card-title">Último limón clasificado</div>
+        <div class="card-sub">Resultado más reciente de la IA</div>
+        <div id="ultimo-resultado" style="margin-top:12px;min-height:120px;display:flex;align-items:center;justify-content:center;background:var(--surface-2);border-radius:var(--r-md);border:1px dashed var(--border-2);">
+          <p style="font-size:13px;color:var(--text-4);">Esperando primer limón...</p>
+        </div>
+        <div style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div style="padding:10px 14px;background:var(--surface-2);border-radius:var(--r-md);border:1px solid var(--border);text-align:center;">
+            <div style="font-size:10px;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;">Diámetro</div>
+            <div style="font-size:20px;font-weight:700;color:var(--text-1);font-family:var(--mono);" id="val-diametro">—</div>
+          </div>
+          <div style="padding:10px 14px;background:var(--surface-2);border-radius:var(--r-md);border:1px solid var(--border);text-align:center;">
+            <div style="font-size:10px;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;">Calibre</div>
+            <div style="font-size:20px;font-weight:700;color:#2E7D32;font-family:var(--mono);" id="val-calibre">—</div>
+          </div>
+        </div>
+        <div style="margin-top:16px;">
+          <div class="card-title" style="margin-bottom:8px;">Log en vivo</div>
+          <div id="log-live" style="height:140px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;">
+            <p style="font-size:11px;color:var(--text-4);">Sin actividad aún.</p>
+          </div>
+        </div>
+      </div>
+    </div>
 
-      // Log en vivo
-      const now = new Date().toLocaleTimeString();
-      logItems.unshift(`<div style="font-size:11px;padding:4px 8px;background:var(--surface);border-radius:4px;border-left:3px solid ${color};">
-        <span style="color:var(--text-4);">${now}</span>
-        <span style="font-weight:600;color:${color};margin-left:6px;">${u.etiqueta}</span>
-        <span style="color:var(--text-3);margin-left:4px;">${u.confianza}%</span>
-      </div>`);
-      if (logItems.length > 20) logItems.pop();
-      document.getElementById('log-live').innerHTML = logItems.join('');
+    <script>
+    let loteId = null;
+    let pollingInterval = null;
+    let logItems = [];
+    let ultimoLimonId = null;
+
+    function iniciarClasificacion() {
+      loteId = document.getElementById('select-lote').value;
+      if (!loteId) {
+        alert('Selecciona un lote primero.');
+        return;
+      }
+      fetch("{% url 'dashboard:iniciar_clasificacion' %}", {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken')},
+        body: JSON.stringify({lote_id: parseInt(loteId)})
+      })
+      .then(r => r.json())
+      .then(data => {
+        if (data.ok) {
+          const btnI = document.getElementById('btn-iniciar');
+          const btnD = document.getElementById('btn-detener');
+          const badge = document.getElementById('badge-estado');
+          if (btnI) btnI.style.display = 'none';
+          if (btnD) btnD.style.display = 'inline-flex';
+          if (badge) { badge.textContent = '● PROCESANDO ' + data.lote; badge.className = 'badge badge-live'; }
+          iniciarPolling();
+        }
+      })
+      .catch(err => console.error('Error iniciando:', err));
     }
-  });
-}
 
-function getCookie(name) {
-  let v = document.cookie.match('(^|;) ?' + name + '=([^;]*)(;|$)');
-  return v ? v[2] : null;
-}
-</script>
-{% endif %}
+    function detenerClasificacion() {
+      fetch("{% url 'dashboard:detener_clasificacion' %}", {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken')},
+        body: JSON.stringify({lote_id: parseInt(loteId)})
+      })
+      .then(r => r.json())
+      .then(data => {
+        const btnI = document.getElementById('btn-iniciar');
+        const btnD = document.getElementById('btn-detener');
+        const badge = document.getElementById('badge-estado');
+        if (btnI) btnI.style.display = 'inline-flex';
+        if (btnD) btnD.style.display = 'none';
+        if (badge) { badge.textContent = 'Detenido'; badge.className = 'badge badge-gray'; }
+        detenerPolling();
+      })
+      .catch(err => console.error('Error deteniendo:', err));
+    }
+
+    function iniciarPolling() {
+      if (pollingInterval) clearInterval(pollingInterval);
+      pollingInterval = setInterval(actualizarStatus, 1000);
+    }
+
+    function detenerPolling() {
+      if (pollingInterval) { clearInterval(pollingInterval); pollingInterval = null; }
+    }
+
+    function actualizarStatus() {
+      if (!loteId) return;
+      fetch("{% url 'dashboard:monitor_status' %}?lote_id=" + loteId)
+      .then(r => r.json())
+      .then(data => {
+        if (data.stats) {
+          const d = data.stats.distribucion || {};
+          const e = document.getElementById('cnt-extra');
+          const pa = document.getElementById('cnt-primera_a');
+          const pb = document.getElementById('cnt-primera_b');
+          const r = document.getElementById('cnt-rechazo');
+          const t = document.getElementById('cnt-total');
+          const v = document.getElementById('valor-lote');
+          if (e) e.textContent = d.extra || 0;
+          if (pa) pa.textContent = d.primera_a || 0;
+          if (pb) pb.textContent = d.primera_b || 0;
+          if (r) r.textContent = d.rechazo || 0;
+          if (t) t.textContent = data.stats.total || 0;
+          if (v) v.textContent = '$' + (data.stats.valor_estimado || '0.00');
+        }
+        if (data.ultimo && data.ultimo.id !== ultimoLimonId) {
+          ultimoLimonId = data.ultimo.id;
+          const u = data.ultimo;
+          const colores = {'extra':'#1b5e20','primera_a':'#1565c0','primera_b':'#f57f17','rechazo':'#b71c1c'};
+          const color = colores[u.categoria] || '#333';
+
+          const urEl = document.getElementById('ultimo-resultado');
+          if (urEl) urEl.innerHTML = `
+            <div style="text-align:center;padding:16px;">
+              <div style="font-size:28px;font-weight:700;color:${color};">${u.etiqueta}</div>
+              <div style="font-size:13px;color:var(--text-3);margin-top:4px;">Confianza: ${u.confianza}%</div>
+              <div style="font-size:11px;color:var(--text-4);margin-top:2px;">Limón #${u.id}</div>
+            </div>`;
+          const vd = document.getElementById('val-diametro');
+          const vc = document.getElementById('val-calibre');
+          if (vd) vd.textContent = u.diametro ? u.diametro + ' mm' : '—';
+          if (vc) vc.textContent = u.calibre || '—';
+
+          const ov = document.getElementById('overlay-resultado');
+          const oc = document.getElementById('overlay-cat');
+          const of = document.getElementById('overlay-conf');
+          if (ov) ov.style.display = 'block';
+          if (oc) oc.textContent = u.etiqueta;
+          if (of) of.textContent = u.confianza + '%';
+
+          const now = new Date().toLocaleTimeString();
+          logItems.unshift(`<div style="font-size:11px;padding:4px 8px;background:var(--surface);border-radius:4px;border-left:3px solid ${color};">
+            <span style="color:var(--text-4);">${now}</span>
+            <span style="font-weight:600;color:${color};margin-left:6px;">${u.etiqueta}</span>
+            <span style="color:var(--text-3);margin-left:4px;">${u.confianza}%</span>
+          </div>`);
+          if (logItems.length > 20) logItems.pop();
+          const ll = document.getElementById('log-live');
+          if (ll) ll.innerHTML = logItems.join('');
+        }
+      })
+      .catch(err => console.error('Error polling:', err));
+    }
+
+    function getCookie(name) {
+      let v = document.cookie.match('(^|;) ?' + name + '=([^;]*)(;|$)');
+      return v ? v[2] : null;
+    }
+    </script>
+    {% endif %}
 
     <!-- LOTES -->
     {% if active == "lotes" %}
@@ -430,24 +449,15 @@ function getCookie(name) {
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px;">
       <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px;display:flex;align-items:center;gap:14px;">
         <div class="kpi-icon-wrap"><svg viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg></div>
-        <div>
-          <div class="kpi-label">Total lotes</div>
-          <div class="kpi-value">{{ total }}</div>
-        </div>
+        <div><div class="kpi-label">Total lotes</div><div class="kpi-value">{{ total }}</div></div>
       </div>
       <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px;display:flex;align-items:center;gap:14px;">
         <div class="kpi-icon-wrap"><svg viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
-        <div>
-          <div class="kpi-label">Abiertos</div>
-          <div class="kpi-value" style="color:var(--amber);">{{ abiertos }}</div>
-        </div>
+        <div><div class="kpi-label">Abiertos</div><div class="kpi-value" style="color:var(--amber);">{{ abiertos }}</div></div>
       </div>
       <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px;display:flex;align-items:center;gap:14px;">
         <div class="kpi-icon-wrap"><svg viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
-        <div>
-          <div class="kpi-label">Cerrados</div>
-          <div class="kpi-value" style="color:var(--green-500);">{{ cerrados }}</div>
-        </div>
+        <div><div class="kpi-label">Cerrados</div><div class="kpi-value" style="color:var(--green-500);">{{ cerrados }}</div></div>
       </div>
     </div>
 
@@ -456,13 +466,8 @@ function getCookie(name) {
         <table>
           <thead>
             <tr>
-              <th>Código</th>
-              <th>Proveedor</th>
-              <th>Limones</th>
-              <th>Estado</th>
-              <th>Fecha</th>
-              <th>Valor est.</th>
-              <th></th>
+              <th>Código</th><th>Proveedor</th><th>Limones</th>
+              <th>Estado</th><th>Fecha</th><th>Valor est.</th><th></th>
             </tr>
           </thead>
           <tbody>
@@ -472,22 +477,16 @@ function getCookie(name) {
               <td>{{ lote.proveedor }}</td>
               <td>{{ lote.total_limones }}</td>
               <td>
-                {% if lote.status == 'abierto' %}
-                  <span class="badge badge-amber">Abierto</span>
-                {% elif lote.status == 'procesando' %}
-                  <span class="badge badge-live">Procesando</span>
-                {% else %}
-                  <span class="badge badge-green">Cerrado</span>
-                {% endif %}
+                {% if lote.status == 'abierto' %}<span class="badge badge-amber">Abierto</span>
+                {% elif lote.status == 'procesando' %}<span class="badge badge-live">Procesando</span>
+                {% else %}<span class="badge badge-green">Cerrado</span>{% endif %}
               </td>
               <td>{{ lote.created_at|date:"d/m/y" }}</td>
               <td style="font-family:var(--mono);font-size:12px;">${{ lote.valor_estimado }}</td>
               <td><a href="#" style="font-size:12px;font-weight:600;color:var(--green-500);">Ver</a></td>
             </tr>
             {% empty %}
-            <tr>
-              <td colspan="7" style="text-align:center;padding:40px;color:var(--text-4);">Aún no hay lotes creados.</td>
-            </tr>
+            <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-4);">Aún no hay lotes creados.</td></tr>
             {% endfor %}
           </tbody>
         </table>
@@ -549,7 +548,6 @@ function getCookie(name) {
           </table>
         </div>
       </div>
-
       <div>
         <h3 style="font-size:14px;font-weight:700;color:var(--text-1);margin-bottom:14px;">Logs de actividad</h3>
         <div class="table-wrap">
@@ -597,7 +595,6 @@ function getCookie(name) {
         <p style="font-size:13px;color:var(--text-4);text-align:center;padding:24px 0;">Sin padecimientos registrados.</p>
         {% endfor %}
       </div>
-
       <div>
         <div class="table-wrap">
           <table>
@@ -627,44 +624,230 @@ function getCookie(name) {
     <div class="page-header">
       <div>
         <h1 class="page-title">Reportes</h1>
-        <p class="page-subtitle">Genera reportes por lote o proveedor</p>
+        <p class="page-subtitle">Consulta reportes por lote o por proveedor</p>
       </div>
     </div>
-    <div style="display:grid;grid-template-columns:260px 1fr;gap:20px;">
-      <div style="display:flex;flex-direction:column;gap:8px;">
-        <p style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">Tipo de reporte</p>
-        <div style="padding:14px 16px;border-radius:var(--r-md);border:1px solid var(--green-400);background:var(--green-50);cursor:pointer;">
-          <p style="font-size:13px;font-weight:700;color:var(--green-700);">Por lote</p>
-          <span style="font-size:11px;color:var(--text-3);">Detalle completo de clasificación</span>
-        </div>
-        <div style="padding:14px 16px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--surface);cursor:pointer;">
-          <p style="font-size:13px;font-weight:600;color:var(--text-1);">Por proveedor</p>
-          <span style="font-size:11px;color:var(--text-3);">Historial por productor</span>
-        </div>
-        <div style="padding:14px 16px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--surface);cursor:pointer;">
-          <p style="font-size:13px;font-weight:600;color:var(--text-1);">Global</p>
-          <span style="font-size:11px;color:var(--text-3);">Resumen completo del sistema</span>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-title">Configurar reporte</div>
-        <div class="card-sub">Selecciona el lote y genera el reporte</div>
-        <div class="form-group">
-          <label class="form-label">Lote cerrado</label>
-          <select class="form-select">
-            <option>Selecciona un lote...</option>
+
+    <div style="display:flex;gap:8px;margin-bottom:20px;">
+      <button id="tab-lote" onclick="switchTab('lote')"
+        style="padding:8px 20px;border-radius:var(--r-md);border:1px solid var(--green-400);background:var(--green-50);color:var(--green-700);font-weight:700;font-size:13px;cursor:pointer;">
+        Por lote
+      </button>
+      <button id="tab-proveedor" onclick="switchTab('proveedor')"
+        style="padding:8px 20px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--surface);color:var(--text-1);font-weight:600;font-size:13px;cursor:pointer;">
+        Por proveedor
+      </button>
+    </div>
+
+    <!-- REPORTE POR LOTE -->
+    <div id="panel-lote">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title">Seleccionar lote</div>
+        <div class="form-group" style="margin:12px 0 0;">
+          <label class="form-label">Lote</label>
+          <select class="form-select" id="select-lote" onchange="cargarReporteLote(this.value)">
+            <option value="">Selecciona un lote...</option>
             {% for lote in lotes %}
-            <option value="{{ lote.id }}">{{ lote.codigo }} — {{ lote.proveedor }}</option>
+            <option value="{{ lote.id }}">{{ lote.codigo }} — {{ lote.proveedor }} — {{ lote.created_at|date:"d/m/Y" }}</option>
             {% endfor %}
           </select>
         </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button class="btn btn-primary">Previsualizar</button>
-          <button class="btn btn-outline">Descargar PDF</button>
-          <button class="btn btn-outline">Exportar CSV</button>
+        <div id="btns-descarga-lote" style="display:none;margin-top:12px;display:flex;gap:10px;">
+          <a id="btn-pdf-lote" href="#" class="btn btn-outline" target="_blank">⬇ Descargar PDF</a>
+          <a id="btn-excel-lote" href="#" class="btn btn-outline" target="_blank">⬇ Descargar Excel</a>
+        </div>
+      </div>
+      <div id="reporte-lote-contenido" style="display:none;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:16px;">
+          <div class="card" style="text-align:center;padding:16px;">
+            <div style="font-size:10px;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;">Total</div>
+            <div style="font-size:28px;font-weight:700;color:var(--text-1);font-family:var(--mono);" id="rl-total">—</div>
+          </div>
+          <div class="card" style="text-align:center;padding:16px;">
+            <div style="font-size:10px;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;">Extra</div>
+            <div style="font-size:28px;font-weight:700;color:#2E7D32;font-family:var(--mono);" id="rl-extra">—</div>
+          </div>
+          <div class="card" style="text-align:center;padding:16px;">
+            <div style="font-size:10px;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;">Primera A</div>
+            <div style="font-size:28px;font-weight:700;color:#1565C0;font-family:var(--mono);" id="rl-primera-a">—</div>
+          </div>
+          <div class="card" style="text-align:center;padding:16px;">
+            <div style="font-size:10px;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;">Primera B</div>
+            <div style="font-size:28px;font-weight:700;color:#E65100;font-family:var(--mono);" id="rl-primera-b">—</div>
+          </div>
+          <div class="card" style="text-align:center;padding:16px;">
+            <div style="font-size:10px;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;">Rechazo</div>
+            <div style="font-size:28px;font-weight:700;color:#B71C1C;font-family:var(--mono);" id="rl-rechazo">—</div>
+          </div>
+          <div class="card" style="text-align:center;padding:16px;">
+            <div style="font-size:10px;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;">Valor estimado</div>
+            <div style="font-size:20px;font-weight:700;color:#2E7D32;font-family:var(--mono);" id="rl-valor">—</div>
+          </div>
+          <div class="card" style="text-align:center;padding:16px;">
+            <div style="font-size:10px;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;">Diám. promedio</div>
+            <div style="font-size:20px;font-weight:700;color:var(--text-1);font-family:var(--mono);" id="rl-diametro">—</div>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-title">Información del lote</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:12px;">
+            <div><div style="font-size:11px;color:var(--text-3);">Proveedor</div><div style="font-weight:600;color:var(--text-1);" id="rl-proveedor">—</div></div>
+            <div><div style="font-size:11px;color:var(--text-3);">Fecha apertura</div><div style="font-weight:600;color:var(--text-1);" id="rl-fecha">—</div></div>
+            <div><div style="font-size:11px;color:var(--text-3);">Estado</div><div style="font-weight:600;color:var(--text-1);" id="rl-status">—</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Limones clasificados</div>
+          <div style="overflow-x:auto;margin-top:12px;">
+            <table style="width:100%;border-collapse:collapse;font-size:12px;">
+              <thead>
+                <tr style="border-bottom:2px solid var(--border);">
+                  <th style="text-align:left;padding:8px;color:var(--text-3);font-weight:600;">#</th>
+                  <th style="text-align:left;padding:8px;color:var(--text-3);font-weight:600;">Categoría</th>
+                  <th style="text-align:left;padding:8px;color:var(--text-3);font-weight:600;">Confianza</th>
+                  <th style="text-align:left;padding:8px;color:var(--text-3);font-weight:600;">Diámetro</th>
+                  <th style="text-align:left;padding:8px;color:var(--text-3);font-weight:600;">Calibre</th>
+                  <th style="text-align:left;padding:8px;color:var(--text-3);font-weight:600;">Hora</th>
+                </tr>
+              </thead>
+              <tbody id="rl-tabla-body"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
+
+    <!-- REPORTE POR PROVEEDOR -->
+    <div id="panel-proveedor" style="display:none;">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title">Seleccionar proveedor</div>
+        <div class="form-group" style="margin:12px 0 0;">
+          <label class="form-label">Proveedor</label>
+          <select class="form-select" id="select-proveedor" onchange="cargarReporteProveedor(this.value)">
+            <option value="">Selecciona un proveedor...</option>
+            {% for lote in lotes %}
+            <option value="{{ lote.proveedor.id }}">{{ lote.proveedor }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div id="reporte-proveedor-contenido" style="display:none;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px;">
+          <div class="card" style="text-align:center;padding:16px;">
+            <div style="font-size:10px;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;">Total lotes</div>
+            <div style="font-size:28px;font-weight:700;color:var(--text-1);font-family:var(--mono);" id="rp-lotes">—</div>
+          </div>
+          <div class="card" style="text-align:center;padding:16px;">
+            <div style="font-size:10px;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;">Total limones</div>
+            <div style="font-size:28px;font-weight:700;color:var(--text-1);font-family:var(--mono);" id="rp-limones">—</div>
+          </div>
+          <div class="card" style="text-align:center;padding:16px;">
+            <div style="font-size:10px;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;">Valor total</div>
+            <div style="font-size:22px;font-weight:700;color:#2E7D32;font-family:var(--mono);" id="rp-valor">—</div>
+          </div>
+          <div class="card" style="text-align:center;padding:16px;">
+            <div style="font-size:10px;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;">% Exportable</div>
+            <div style="font-size:28px;font-weight:700;color:#2E7D32;font-family:var(--mono);" id="rp-exportable">—</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Lotes del proveedor</div>
+          <div style="overflow-x:auto;margin-top:12px;">
+            <table style="width:100%;border-collapse:collapse;font-size:12px;">
+              <thead>
+                <tr style="border-bottom:2px solid var(--border);">
+                  <th style="text-align:left;padding:8px;color:var(--text-3);font-weight:600;">Lote</th>
+                  <th style="text-align:left;padding:8px;color:var(--text-3);font-weight:600;">Fecha</th>
+                  <th style="text-align:left;padding:8px;color:var(--text-3);font-weight:600;">Total</th>
+                  <th style="text-align:left;padding:8px;color:var(--text-3);font-weight:600;">Extra</th>
+                  <th style="text-align:left;padding:8px;color:var(--text-3);font-weight:600;">Primera A</th>
+                  <th style="text-align:left;padding:8px;color:var(--text-3);font-weight:600;">Primera B</th>
+                  <th style="text-align:left;padding:8px;color:var(--text-3);font-weight:600;">Rechazo</th>
+                  <th style="text-align:left;padding:8px;color:var(--text-3);font-weight:600;">Valor</th>
+                  <th style="text-align:left;padding:8px;color:var(--text-3);font-weight:600;">Estado</th>
+                </tr>
+              </thead>
+              <tbody id="rp-tabla-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+    function switchTab(tab) {
+      document.getElementById('panel-lote').style.display = tab === 'lote' ? 'block' : 'none';
+      document.getElementById('panel-proveedor').style.display = tab === 'proveedor' ? 'block' : 'none';
+      var isLote = tab === 'lote';
+      document.getElementById('tab-lote').style.background = isLote ? 'var(--green-50)' : 'var(--surface)';
+      document.getElementById('tab-lote').style.borderColor = isLote ? 'var(--green-400)' : 'var(--border)';
+      document.getElementById('tab-lote').style.color = isLote ? 'var(--green-700)' : 'var(--text-1)';
+      document.getElementById('tab-proveedor').style.background = !isLote ? 'var(--green-50)' : 'var(--surface)';
+      document.getElementById('tab-proveedor').style.borderColor = !isLote ? 'var(--green-400)' : 'var(--border)';
+      document.getElementById('tab-proveedor').style.color = !isLote ? 'var(--green-700)' : 'var(--text-1)';
+    }
+
+    var CAT_COLORS = { extra: '#2E7D32', primera_a: '#1565C0', primera_b: '#E65100', rechazo: '#B71C1C' };
+    var CAT_LABELS = { extra: 'Extra', primera_a: 'Primera A', primera_b: 'Primera B', rechazo: 'Rechazo' };
+
+    async function cargarReporteLote(loteId) {
+      if (!loteId) { document.getElementById('reporte-lote-contenido').style.display = 'none'; document.getElementById('btns-descarga-lote').style.display = 'none'; return; }
+      var res = await fetch('/api/reporte/lote/' + loteId + '/');
+      var d = await res.json();
+      document.getElementById('reporte-lote-contenido').style.display = 'block';
+      document.getElementById('btns-descarga-lote').style.display = 'flex';
+      document.getElementById('btn-pdf-lote').href = '/api/reporte/lote/' + loteId + '/pdf/';
+      document.getElementById('btn-excel-lote').href = '/api/reporte/lote/' + loteId + '/excel/';
+      document.getElementById('rl-total').textContent = d.total;
+      document.getElementById('rl-extra').textContent = d.distribucion.extra || 0;
+      document.getElementById('rl-primera-a').textContent = d.distribucion.primera_a || 0;
+      document.getElementById('rl-primera-b').textContent = d.distribucion.primera_b || 0;
+      document.getElementById('rl-rechazo').textContent = d.distribucion.rechazo || 0;
+      document.getElementById('rl-valor').textContent = '$' + d.valor_estimado;
+      document.getElementById('rl-diametro').textContent = d.diametro_promedio ? d.diametro_promedio + ' mm' : '—';
+      document.getElementById('rl-proveedor').textContent = d.proveedor;
+      document.getElementById('rl-fecha').textContent = d.fecha;
+      document.getElementById('rl-status').textContent = d.status;
+      var tbody = document.getElementById('rl-tabla-body');
+      tbody.innerHTML = d.limones.map(function(l, i) {
+        return '<tr style="border-bottom:1px solid var(--border);">' +
+          '<td style="padding:7px 8px;color:var(--text-3);">' + (i+1) + '</td>' +
+          '<td style="padding:7px 8px;"><span style="font-weight:600;color:' + (CAT_COLORS[l.categoria] || '#333') + ';">' + (CAT_LABELS[l.categoria] || l.categoria) + '</span></td>' +
+          '<td style="padding:7px 8px;font-family:var(--mono);">' + (l.confianza ? l.confianza + '%' : '—') + '</td>' +
+          '<td style="padding:7px 8px;font-family:var(--mono);">' + (l.diametro_mm ? l.diametro_mm + ' mm' : '—') + '</td>' +
+          '<td style="padding:7px 8px;">' + (l.calibre || '—') + '</td>' +
+          '<td style="padding:7px 8px;color:var(--text-3);">' + l.hora + '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    async function cargarReporteProveedor(proveedorId) {
+      if (!proveedorId) { document.getElementById('reporte-proveedor-contenido').style.display = 'none'; return; }
+      var res = await fetch('/api/reporte/proveedor/' + proveedorId + '/');
+      var d = await res.json();
+      document.getElementById('reporte-proveedor-contenido').style.display = 'block';
+      document.getElementById('rp-lotes').textContent = d.total_lotes;
+      document.getElementById('rp-limones').textContent = d.total_limones;
+      document.getElementById('rp-valor').textContent = '$' + d.valor_total;
+      document.getElementById('rp-exportable').textContent = d.pct_exportable + '%';
+      var tbody = document.getElementById('rp-tabla-body');
+      tbody.innerHTML = d.lotes.map(function(l) {
+        var statusColor = l.status === 'cerrado' ? '#2E7D32' : '#E65100';
+        var statusBg = l.status === 'cerrado' ? '#E8F5E9' : '#FFF3E0';
+        return '<tr style="border-bottom:1px solid var(--border);">' +
+          '<td style="padding:7px 8px;font-weight:600;color:var(--text-1);">' + l.codigo + '</td>' +
+          '<td style="padding:7px 8px;color:var(--text-3);">' + l.fecha + '</td>' +
+          '<td style="padding:7px 8px;font-family:var(--mono);">' + l.total + '</td>' +
+          '<td style="padding:7px 8px;font-weight:600;color:#2E7D32;">' + l.extra + '</td>' +
+          '<td style="padding:7px 8px;font-weight:600;color:#1565C0;">' + l.primera_a + '</td>' +
+          '<td style="padding:7px 8px;font-weight:600;color:#E65100;">' + l.primera_b + '</td>' +
+          '<td style="padding:7px 8px;font-weight:600;color:#B71C1C;">' + l.rechazo + '</td>' +
+          '<td style="padding:7px 8px;font-family:var(--mono);color:#2E7D32;">$' + l.valor + '</td>' +
+          '<td style="padding:7px 8px;"><span style="padding:2px 8px;border-radius:20px;font-size:11px;background:' + statusBg + ';color:' + statusColor + ';">' + l.status + '</span></td>' +
+        '</tr>';
+      }).join('');
+    }
+    </script>
     {% endif %}
 
     <!-- CONFIGURACIÓN -->
@@ -678,45 +861,27 @@ function getCookie(name) {
     <div class="settings-grid">
       <a href="{% url 'dashboard:proveedores' %}" style="text-decoration:none;" class="settings-card">
         <div class="settings-card-icon">🏭</div>
-        <div>
-          <div class="settings-card-title">Proveedores</div>
-          <div class="settings-card-desc">Alta y listado de proveedores de limón persa.</div>
-        </div>
+        <div><div class="settings-card-title">Proveedores</div><div class="settings-card-desc">Alta y listado de proveedores de limón persa.</div></div>
       </a>
       <div class="settings-card">
         <div class="settings-card-icon">💰</div>
-        <div>
-          <div class="settings-card-title">Precios por categoría</div>
-          <div class="settings-card-desc">Configura el precio por kg de cada categoría para el cálculo económico.</div>
-        </div>
+        <div><div class="settings-card-title">Precios por categoría</div><div class="settings-card-desc">Configura el precio por kg de cada categoría para el cálculo económico.</div></div>
       </div>
       <div class="settings-card">
         <div class="settings-card-icon">📷</div>
-        <div>
-          <div class="settings-card-title">Cámaras</div>
-          <div class="settings-card-desc">Configura las cámaras cenital y lateral del sistema.</div>
-        </div>
+        <div><div class="settings-card-title">Cámaras</div><div class="settings-card-desc">Configura las cámaras cenital y lateral del sistema.</div></div>
       </div>
       <div class="settings-card">
         <div class="settings-card-icon">🧠</div>
-        <div>
-          <div class="settings-card-title">Modelo de IA</div>
-          <div class="settings-card-desc">Versión activa del modelo de clasificación y detección de enfermedades.</div>
-        </div>
+        <div><div class="settings-card-title">Modelo de IA</div><div class="settings-card-desc">Versión activa del modelo de clasificación y detección de enfermedades.</div></div>
       </div>
       <div class="settings-card">
         <div class="settings-card-icon">🦠</div>
-        <div>
-          <div class="settings-card-title">Catálogo de enfermedades</div>
-          <div class="settings-card-desc">Administra los padecimientos que detecta el sistema.</div>
-        </div>
+        <div><div class="settings-card-title">Catálogo de enfermedades</div><div class="settings-card-desc">Administra los padecimientos que detecta el sistema.</div></div>
       </div>
       <div class="settings-card">
         <div class="settings-card-icon">👥</div>
-        <div>
-          <div class="settings-card-title">Usuarios</div>
-          <div class="settings-card-desc">Gestión de accesos y permisos del sistema.</div>
-        </div>
+        <div><div class="settings-card-title">Usuarios</div><div class="settings-card-desc">Gestión de accesos y permisos del sistema.</div></div>
       </div>
     </div>
     {% endif %}
@@ -749,45 +914,24 @@ new Chart(document.getElementById('chartCategorias'),{
       borderWidth:0
     }]
   },
-  options:{
-    responsive:true,maintainAspectRatio:false,
-    plugins:{legend:{position:'bottom',labels:{color:'#4a5e38',font:{size:11},padding:12}}}
-  }
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#4a5e38',font:{size:11},padding:12}}}}
 });
 
 new Chart(document.getElementById('chartLotes'),{
   type:'bar',
-  data:{
-    labels:months,
-    datasets:[{data:{{ lotes_por_mes|safe }},backgroundColor:g,borderRadius:6}]
-  },
+  data:{labels:months,datasets:[{data:{{ lotes_por_mes|safe }},backgroundColor:g,borderRadius:6}]},
   options:opts
 });
 
 new Chart(document.getElementById('chartVolumen'),{
   type:'line',
-  data:{
-    labels:months,
-    datasets:[{
-      data:{{ limones_por_mes|safe }},
-      borderColor:g,
-      backgroundColor:'rgba(74,140,28,0.1)',
-      fill:true,tension:0.4,
-      pointBackgroundColor:g,pointRadius:4
-    }]
-  },
+  data:{labels:months,datasets:[{data:{{ limones_por_mes|safe }},borderColor:g,backgroundColor:'rgba(74,140,28,0.1)',fill:true,tension:0.4,pointBackgroundColor:g,pointRadius:4}]},
   options:opts
 });
 
 new Chart(document.getElementById('chartEnfermedades'),{
   type:'bar',
-  data:{
-    labels:{{ enfermedades_labels|safe }},
-    datasets:[{
-      data:{{ enfermedades_data|safe }},
-      backgroundColor:'#e05252',borderRadius:6
-    }]
-  },
+  data:{labels:{{ enfermedades_labels|safe }},datasets:[{data:{{ enfermedades_data|safe }},backgroundColor:'#e05252',borderRadius:6}]},
   options:opts
 });
 </script>
